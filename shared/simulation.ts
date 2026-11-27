@@ -42,24 +42,26 @@ export class SimCar {
         const forward = v.x * fx + v.z * fz;
         const speed = Math.hypot(v.x, v.z);
         const inp = this.input;
-        this.steering += (clamp(inp.steer, -1, 1) * .50 / (1 + speed * .023) - this.steering) * Math.min(1, dt * 12);
+        this.steering += (clamp(inp.steer, -1, 1) * .58 / (1 + speed * .029) - this.steering) * Math.min(1, dt * 12);
+        const rearDrive = this.model === 'm4' || this.model === 'cls' || this.model === 'supra';
+        const sliding=inp.handbrake && speed>4;
         this.boosting = inp.nitro && inp.throttle > .2 && this.nitro > 0;
-        this.nitro = clamp(this.nitro + dt * (this.boosting ? -24 : 5), 0, 100);
+        this.nitro = clamp(this.nitro + dt * (this.boosting ? -24 : (this.drift > .22 && speed > 8 ? 11 : 4)), 0, 100);
         const reversing = inp.brake > .1 && forward < 1.2 && inp.throttle < .1;
         const limit = this.spec.max / 3.6 * (this.boosting ? 1.12 : 1) * draft;
         const force = (reversing ? -this.spec.power * .27 * inp.brake * (forward > -12 ? 1 : 0) : this.spec.power * inp.throttle * (this.boosting ? 1.55 : 1) * Math.max(0, 1 - Math.pow(Math.max(0, forward) / limit, 4))) / 4;
         for (let i = 0; i < 4; i++) {
             c.setWheelSteering(i, i < 2 ? this.steering : 0);
-            c.setWheelEngineForce(i, force);
+            c.setWheelEngineForce(i, rearDrive ? (i<2 ? 0 : force*2) : force);
             c.setWheelBrake(i, (reversing ? 0 : inp.brake * 145) + (inp.handbrake && i >= 2 ? 230 : 0));
-            c.setWheelFrictionSlip(i, inp.handbrake && i >= 2 ? .5 : this.spec.grip);
-            c.setWheelSideFrictionStiffness(i, inp.handbrake && i >= 2 ? .35 : 1.25);
+            c.setWheelFrictionSlip(i, sliding && i >= 2 ? .72 : this.spec.grip);
+            c.setWheelSideFrictionStiffness(i, sliding && i >= 2 ? .45 : 1.30);
         }
         c.updateVehicle(dt, RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC);
         const lateral = Math.abs(v.x * fz - v.z * fx);
         this.drift = speed > 5 ? Math.atan2(lateral, Math.abs(forward) + .1) : 0;
-        if (this.drift > .19 && speed > 8)
-            this.score += dt * speed * this.drift * 12;
+        if (this.drift > .19 && this.drift < 1.15 && forward > 4 && speed > 8)
+            this.score += dt * speed * this.drift * 12 * (this.drift > .48 ? 1.5 : 1);
         this.ack = inp.seq;
         const p = b.translation();
         if (p.y < -5 || Math.abs(p.x) > BOUNDS + 15 || Math.abs(p.z) > BOUNDS + 15)
@@ -67,7 +69,7 @@ export class SimCar {
     }
     reset() { const p = spawn(this.index); this.body.setTranslation(p, true); this.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true); this.body.setLinvel({ x: 0, y: 0, z: 0 }, true); this.body.setAngvel({ x: 0, y: 0, z: 0 }, true); }
     state(): CarState { const b = this.body, v = b.linvel(); return { id: this.id, model: this.model, color: this.color, position: b.translation(), rotation: b.rotation(), velocity: v, angular: b.angvel(), speed: Math.hypot(v.x, v.z) * 3.6, steer: this.steering, nitro: this.nitro, boosting: this.boosting, drift: this.drift, score: this.score, ack: this.ack }; }
-    restore(s: CarState) { this.body.setTranslation(s.position, true); this.body.setRotation(s.rotation, true); this.body.setLinvel(s.velocity, true); this.body.setAngvel(s.angular, true); this.nitro = s.nitro; this.score = s.score; this.steering = s.steer; this.ack = s.ack; }
+    restore(s: CarState) { this.body.setTranslation(s.position, true); this.body.setRotation(s.rotation, true); this.body.setLinvel(s.velocity, true); this.body.setAngvel(s.angular, true); this.nitro = s.nitro; this.score = s.score; this.steering = s.steer; this.ack = s.ack; this.drift=s.drift;this.boosting=s.boosting; }
     dispose() { this.world.removeVehicleController(this.controller); this.world.removeRigidBody(this.body); }
 }
 export class Simulation {

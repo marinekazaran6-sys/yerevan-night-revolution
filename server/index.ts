@@ -16,7 +16,7 @@ async function main() {
   const io=new Server<ClientEvents,ServerEvents>(http,{maxHttpBufferSize:8192,serveClient:false,pingInterval:10000,pingTimeout:20000});
   const rooms=new Rooms(io);
   io.on('connection',socket=>rooms.connect(socket));
-  app.get('/api/health',(_req,res)=>res.json({ok:true,rooms:rooms.count,physicsHz:60,networkHz:20}));
+  app.get('/api/health',(_req,res)=>res.json({ok:true,version:'0.4.0',rooms:rooms.count,physicsHz:60,networkHz:20}));
   const dist=resolve('dist');
   if(existsSync(resolve(dist,'index.html'))) app.use(express.static(dist));
   app.get('/',(_req,res)=>res.status(200).type('text').send('Сервер запущен. Для игры запусти npm run dev или npm run build.'));
