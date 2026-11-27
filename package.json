@@ -1,0 +1,39 @@
+{
+  "name": "yerevan-night-revolution",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "server": "tsx server/index.ts",
+    "server:watch": "tsx watch server/index.ts",
+    "dev:all": "concurrently -k \"npm run dev\" \"npm run server\"",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "tsx server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/race-progress.test.ts",
+    "test:online": "tsx tests/online-smoke.ts"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.19.3",
+    "three": "^0.180.0",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "express": "^5.1.0",
+    "zod": "^3.25.76",
+    "tsx": "^4.20.3",
+    "dotenv": "^16.6.1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "@types/node": "^22.0.0",
+    "@types/express": "^5.0.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.4.3",
+    "concurrently": "^9.1.2"
+  }
+}

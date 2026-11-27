@@ -1,0 +1,3 @@
+export type Quality = 'low' | 'medium' | 'high' | 'ultra';
+export const presets = { low: { ratio: .75, shadows: 0, bloom: false, ssao: false, taa: false, blur: false, traffic: 6, particles: 100 }, medium: { ratio: 1, shadows: 1024, bloom: true, ssao: false, taa: false, blur: false, traffic: 12, particles: 300 }, high: { ratio: 1.3, shadows: 2048, bloom: true, ssao: true, taa: false, blur: true, traffic: 20, particles: 600 }, ultra: { ratio: 1.5, shadows: 2048, bloom: true, ssao: true, taa: true, blur: true, traffic: 28, particles: 900 } };
+export const defaultQuality: Quality = /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'medium' : 'high';
