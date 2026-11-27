@@ -30,9 +30,9 @@ export class Network {
         this.onStatus(r.error || 'Ошибка входа'); if (this.lastJoin) { this.lastJoin = null; this.room = null; this.id = ''; this.snapshots = []; this.onLost(); }
         return;
     } this.snapshots = []; this.id = r.id; this.room = r.room; this.clockOffset = r.room.serverTime - Date.now(); this.onSession(); this.lastJoin = { code: r.room.code, name, model, color }; this.onRoom(r.room); }
-    create(name: string, mode: Mode, model: string, color: string) { this.lastJoin = null; this.socket.connect(); this.socket.timeout(8000).emit('room:create', { name, mode, model, color, token: this.token }, (err, r) => err ? this.onStatus('Сервер не ответил') : this.accept(r, name, model, color)); }
+    create(name: string, mode: Mode, model: string, color: string) { this.lastJoin = null; this.socket.connect(); this.socket.timeout(45000).emit('room:create', { name, mode, model, color, token: this.token }, (err, r) => err ? this.onStatus('Сервер не ответил') : this.accept(r, name, model, color)); }
     join(code: string, name: string, model: string, color: string) { this.socket.connect(); this.requestJoin(code, name, model, color); }
-    private requestJoin(code: string, name: string, model: string, color: string) { this.socket.timeout(8000).emit('room:join', { code, name, model, color, token: this.token }, (err, r) => err ? this.onStatus('Сервер не ответил') : this.accept(r, name, model, color)); }
+    private requestJoin(code: string, name: string, model: string, color: string) { this.socket.timeout(45000).emit('room:join', { code, name, model, color, token: this.token }, (err, r) => err ? this.onStatus('Сервер не ответил') : this.accept(r, name, model, color)); }
     ready(r: boolean) { if(this.socket.connected && this.id) this.socket.emit('room:ready', r); }
     chat(s: string) { if(this.socket.connected && this.id) this.socket.emit('room:chat', s); }
     input(i: Input) { if (this.socket.connected && this.id)
